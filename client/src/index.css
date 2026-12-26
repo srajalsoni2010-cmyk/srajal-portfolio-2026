@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #080809;
+    --bg-charcoal: #101012;
+    --bg-elevated: #141417;
+    --text-ivory: #f5f2eb;
+    --text-muted: #9a9892;
+    --text-subtle: #6b6964;
+    --accent-champagne: #c8b89a;
+    --border-hairline: rgba(245, 242, 235, 0.11);
+  }
+
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-ivory);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #080809;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #27272a;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #c8b89a;
+  }
+}
+
+.font-display {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Subtle animated engineering blueprint drift */
+@keyframes blueprintDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-16px, -12px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.blueprint-motion {
+  animation: blueprintDrift 36s ease-in-out infinite;
+}
+
+/* Blinking terminal caret for hero animated code snippet */
+@keyframes caretBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-caret {
+  animation: caretBlink 1.1s steps(1, end) infinite;
+}
+
+/* Editorial hairline divider with champagne center diamond */
+.deco-rule {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(245, 242, 235, 0.04) 0%,
+    rgba(200, 184, 154, 0.28) 50%,
+    rgba(245, 242, 235, 0.04) 100%
+  );
+}
+
+/* Respect reduced motion accessibility preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .blueprint-motion,
+  .animate-caret {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
