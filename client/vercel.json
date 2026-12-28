@@ -2,11 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "https://srajal-portfolio-api.onrender.com/api/$1"
+      "source": "/api/health",
+      "destination": "https://srajal-portfolio-api.onrender.com/api/health"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
