@@ -64,6 +64,14 @@ if (process.env.NODE_ENV === 'production' && fs.existsSync(clientDistPath)) {
   app.get('/{*splat}', (_req, res) => {
     res.sendFile(path.join(clientDistPath, 'index.html'));
   });
+} else {
+  app.get('/', (_req, res) => {
+    res.json({
+      ok: true,
+      service: 'srajal-soni-portfolio-api',
+      health: '/api/health',
+    });
+  });
 }
 
 // Global error handler

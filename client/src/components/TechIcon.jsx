@@ -18,7 +18,7 @@ import {
  * Crisp monochrome/champagne technology badges & icons.
  * Uses clean geometric SVGs for recognizable developer technologies without extra icon bloat.
  */
-export default function TechIcon({ iconKey, className = 'h-5 w-5 text-[#C8B89A]' }) {
+export default function TechIcon({ iconKey, className = 'h-5 w-5 text-[var(--accent)]' }) {
   switch (iconKey) {
     case 'html':
       return <FileCode2 className={className} />;
@@ -26,7 +26,7 @@ export default function TechIcon({ iconKey, className = 'h-5 w-5 text-[#C8B89A]'
       return <Layers className={className} />;
     case 'javascript':
       return (
-        <span className="font-mono-tech inline-flex h-5 w-5 items-center justify-center border border-[#C8B89A]/50 text-[10px] font-semibold text-[#C8B89A]">
+        <span className="font-mono-tech inline-flex h-5 w-5 items-center justify-center border border-[var(--accent-border)] text-[10px] font-semibold text-[var(--accent)]">
           JS
         </span>
       );
@@ -50,7 +50,7 @@ export default function TechIcon({ iconKey, className = 'h-5 w-5 text-[#C8B89A]'
       return <Server className={className} />;
     case 'express':
       return (
-        <span className="font-mono-tech inline-flex h-5 w-5 items-center justify-center border border-[#C8B89A]/50 text-[9px] font-medium text-[#C8B89A]">
+        <span className="font-mono-tech inline-flex h-5 w-5 items-center justify-center border border-[var(--accent-border)] text-[9px] font-medium text-[var(--accent)]">
           EX
         </span>
       );
@@ -62,7 +62,7 @@ export default function TechIcon({ iconKey, className = 'h-5 w-5 text-[#C8B89A]'
       return <Database className={className} />;
     case 'mysql':
       return (
-        <span className="font-mono-tech inline-flex h-5 w-5 items-center justify-center border border-[#C8B89A]/50 text-[9px] font-medium text-[#C8B89A]">
+        <span className="font-mono-tech inline-flex h-5 w-5 items-center justify-center border border-[var(--accent-border)] text-[9px] font-medium text-[var(--accent)]">
           SQL
         </span>
       );

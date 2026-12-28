@@ -38,16 +38,16 @@ export default function CustomCursor() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 hidden lg:block">
       <div
-        className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C8B89A]/55 transition-[width,height,border-color,background-color] duration-150 ease-out"
+        className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--accent)]/60 transition-[width,height,border-color,background-color] duration-150 ease-out"
         style={{
           transform: `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`,
           width: isHoveringInteractive ? '34px' : '22px',
           height: isHoveringInteractive ? '34px' : '22px',
-          backgroundColor: isHoveringInteractive ? 'rgba(200, 184, 154, 0.08)' : 'transparent',
+          backgroundColor: isHoveringInteractive ? 'var(--accent-soft)' : 'transparent',
         }}
       />
       <div
-        className="fixed top-0 left-0 h-1 w-1 rounded-full bg-[#C8B89A]"
+        className="fixed top-0 left-0 h-1 w-1 rounded-full bg-[var(--accent)]"
         style={{
           transform: `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`,
         }}

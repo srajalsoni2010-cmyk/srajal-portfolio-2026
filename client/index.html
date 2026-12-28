@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,6 +14,20 @@
     />
     <meta name="author" content="Srajal Soni" />
     <meta name="theme-color" content="#080809" />
+
+    <!-- Prevent theme flash before React hydration -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#FAF8F4' : '#080809');
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Open Graph / Social Metadata -->
     <meta property="og:type" content="website" />
@@ -39,7 +53,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#080809] text-[#F5F2EB] antialiased selection:bg-[#C8B89A]/25 selection:text-[#F5F2EB]">
+  <body class="bg-[var(--bg-primary)] text-[var(--text-primary)] antialiased transition-colors duration-200 selection:bg-[var(--accent-soft)] selection:text-[var(--text-heading)]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -7,11 +7,11 @@ import Reveal from './Reveal';
 function StatusBadge({ status }) {
   const isLive = status.toLowerCase().includes('live');
   return (
-    <span className="font-mono-tech inline-flex items-center gap-1.5 border border-[#C8B89A]/35 bg-[#121214] px-2.5 py-1 text-[10px] tracking-[0.14em] text-[#C8B89A] uppercase">
+    <span className="font-mono-tech inline-flex items-center gap-1.5 border border-[var(--accent-border)] bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
       {isLive ? (
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
       ) : (
-        <Clock className="h-3 w-3" />
+        <Clock className="h-3 w-3" aria-hidden="true" />
       )}
       {status}
     </span>
@@ -26,22 +26,22 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="relative z-10 border-b border-[#F5F2EB]/10 bg-[#0A0A0C]/70 py-20 sm:py-24"
+      className="relative z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-section-alt)] py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal>
           <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono-tech mb-2 text-[11px] tracking-[0.22em] text-[#C8B89A] uppercase">
+              <p className="font-mono-tech mb-2 text-[11px] tracking-[0.22em] text-[var(--accent)] uppercase">
                 02 // Selected Works
               </p>
-              <h2 className="font-display text-2xl font-medium tracking-[0.12em] text-[#FFFFFF] uppercase sm:text-3xl">
+              <h2 className="font-display text-2xl font-medium tracking-[0.12em] text-[var(--text-heading)] uppercase sm:text-3xl">
                 Projects &amp; Case Studies
               </h2>
             </div>
 
             {draftCount > 0 && (
-              <p className="font-mono-tech text-[11px] tracking-[0.12em] text-[#9A9892]">
+              <p className="font-mono-tech text-[11px] tracking-[0.12em] text-[var(--text-secondary)]">
                 {publicProjects.length} active · {draftCount} in draft until verified details are added
               </p>
             )}
@@ -51,11 +51,11 @@ export default function Projects() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           {publicProjects.map((project, idx) => (
             <Reveal key={project.id} delay={idx * 90}>
-              <article className="group flex h-full flex-col border border-[#F5F2EB]/15 bg-[#101012] transition-colors duration-300 hover:border-[#C8B89A]/50">
+              <article className="group flex h-full flex-col border border-[var(--border-card)] bg-[var(--bg-surface)] transition-colors duration-300 hover:border-[var(--accent)]">
                 {/* Visual Preview Area — real screenshot if present, otherwise honest technical blueprint panel */}
                 <Link
                   to={`/projects/${project.slug}`}
-                  className="relative block min-h-[220px] w-full overflow-hidden border-b border-[#F5F2EB]/10 bg-[#09090B] sm:aspect-[16/9] sm:min-h-0"
+                  className="relative block min-h-[220px] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-inset)] sm:aspect-[16/9] sm:min-h-0"
                 >
                   {project.screenshots?.length > 0 ? (
                     <img
@@ -65,28 +65,28 @@ export default function Projects() {
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="flex h-full min-h-[220px] w-full flex-col justify-between gap-4 p-5 transition-colors duration-300 group-hover:bg-[#0D0D10] sm:min-h-0 sm:p-6">
+                    <div className="flex h-full min-h-[220px] w-full flex-col justify-between gap-4 p-5 transition-colors duration-300 group-hover:bg-[var(--bg-surface-2)] sm:min-h-0 sm:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[#6B6964] uppercase">
+                        <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
                           PRJ // 0{idx + 1}
                         </span>
                         <StatusBadge status={project.status} />
                       </div>
 
                       <div>
-                        <p className="font-mono-tech text-[11px] tracking-[0.16em] text-[#9A9892] uppercase">
+                        <p className="font-mono-tech text-[11px] tracking-[0.16em] text-[var(--text-secondary)] uppercase">
                           {project.category}
                         </p>
-                        <p className="font-display mt-2 text-xl tracking-[0.12em] text-[#F5F2EB] uppercase sm:text-2xl">
+                        <p className="font-display mt-2 text-xl tracking-[0.12em] text-[var(--text-heading)] uppercase sm:text-2xl">
                           {project.name}
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between border-t border-[#F5F2EB]/10 pt-3">
-                        <span className="font-mono-tech text-[10px] tracking-[0.14em] text-[#6B6964] uppercase">
+                      <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-3">
+                        <span className="font-mono-tech text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
                           Screenshots pending upload
                         </span>
-                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[#C8B89A] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </div>
                     </div>
                   )}
@@ -96,15 +96,15 @@ export default function Projects() {
                 <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-display text-xl font-medium tracking-[0.1em] text-[#FFFFFF] uppercase">
+                      <h3 className="font-display text-xl font-medium tracking-[0.1em] text-[var(--text-heading)] uppercase">
                         {project.name}
                       </h3>
-                      <span className="font-mono-tech text-[10px] tracking-[0.14em] text-[#C8B89A] uppercase">
+                      <span className="font-mono-tech text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
                         {project.status}
                       </span>
                     </div>
 
-                    <p className="mt-3 text-sm leading-relaxed text-[#9A9892]">
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
                       {project.shortDescription}
                     </p>
 
@@ -114,27 +114,27 @@ export default function Projects() {
                         {project.technologies.map((tech) => (
                           <span
                             key={tech}
-                            className="font-mono-tech border border-[#F5F2EB]/12 bg-[#0B0B0D] px-2.5 py-1 text-[11px] text-[#E6E1D6]"
+                            className="font-mono-tech border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
                           >
                             {tech}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <p className="font-mono-tech mt-5 text-[11px] text-[#6B6964]">
+                      <p className="font-mono-tech mt-5 text-[11px] text-[var(--text-muted)]">
                         Technology stack details to be added.
                       </p>
                     )}
                   </div>
 
                   {/* Card Footer Links */}
-                  <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#F5F2EB]/10 pt-4">
+                  <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
                     <Link
                       to={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.14em] text-[#F5F2EB] uppercase transition-colors hover:text-[#C8B89A]"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.14em] text-[var(--text-heading)] uppercase transition-colors hover:text-[var(--accent)]"
                     >
                       <span>Read Case Study</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[#C8B89A]" />
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent)]" />
                     </Link>
 
                     <div className="flex items-center gap-4">
@@ -143,7 +143,7 @@ export default function Projects() {
                           href={project.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[#9A9892] transition-colors hover:text-[#F5F2EB]"
+                          className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-heading)]"
                         >
                           <Github className="h-3.5 w-3.5" />
                           <span>Source</span>
@@ -154,7 +154,7 @@ export default function Projects() {
                           href={project.liveDemoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[#9A9892] transition-colors hover:text-[#C8B89A]"
+                          className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           <span>Live</span>

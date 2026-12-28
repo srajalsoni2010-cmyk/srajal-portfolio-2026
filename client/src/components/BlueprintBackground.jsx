@@ -7,6 +7,7 @@ const SECTION_INTENSITY = {
   skills: 0.04,
   experience: 0.032,
   achievements: 0.036,
+  certifications: 0.036,
   resume: 0.03,
   contact: 0.045,
 };
@@ -45,23 +46,23 @@ export default function BlueprintBackground() {
         style={{
           opacity: gridOpacity,
           backgroundImage: `
-            linear-gradient(to right, rgba(245, 242, 235, 0.7) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(245, 242, 235, 0.7) 1px, transparent 1px),
-            linear-gradient(to right, rgba(200, 184, 154, 0.45) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(200, 184, 154, 0.45) 1px, transparent 1px)
+            linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+            linear-gradient(to right, var(--grid-accent) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--grid-accent) 1px, transparent 1px)
           `,
           backgroundSize: '48px 48px, 48px 48px, 240px 240px, 240px 240px',
         }}
       />
 
       {/* Fine vertical framing rails */}
-      <div className="mx-auto hidden h-full max-w-6xl border-x border-[#F5F2EB]/[0.04] lg:block" />
+      <div className="mx-auto hidden h-full max-w-6xl border-x border-[var(--border-rail)] lg:block" />
 
       {/* Minimal technical coordinate details */}
-      <div className="font-mono-tech fixed bottom-5 left-5 hidden text-[10px] tracking-[0.22em] text-[#9A9892]/45 uppercase xl:block">
+      <div className="font-mono-tech fixed bottom-5 left-5 hidden text-[10px] tracking-[0.22em] text-[var(--text-secondary)]/50 uppercase xl:block">
         SYS // SEC:{activeSection.toUpperCase()} · 23.1815° N, 79.9864° E
       </div>
-      <div className="font-mono-tech fixed top-24 right-5 hidden text-[10px] tracking-[0.22em] text-[#9A9892]/35 uppercase xl:block">
+      <div className="font-mono-tech fixed top-24 right-5 hidden text-[10px] tracking-[0.22em] text-[var(--text-secondary)]/40 uppercase xl:block">
         GRID 48×240 · REV 2026.12
       </div>
     </div>

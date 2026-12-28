@@ -13,15 +13,15 @@ export default function Skills() {
       : portfolioConfig.skills.filter((group) => group.category === selectedCategory);
 
   return (
-    <section id="skills" className="relative z-10 border-b border-[#F5F2EB]/10 py-20 sm:py-24">
+    <section id="skills" className="relative z-10 border-b border-[var(--border-subtle)] py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal>
           <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="font-mono-tech mb-2 text-[11px] tracking-[0.22em] text-[#C8B89A] uppercase">
+              <p className="font-mono-tech mb-2 text-[11px] tracking-[0.22em] text-[var(--accent)] uppercase">
                 03 // Technical Stack
               </p>
-              <h2 className="font-display text-2xl font-medium tracking-[0.12em] text-[#FFFFFF] uppercase sm:text-3xl">
+              <h2 className="font-display text-2xl font-medium tracking-[0.12em] text-[var(--text-heading)] uppercase sm:text-3xl">
                 Skills &amp; Engineering Tools
               </h2>
             </div>
@@ -43,8 +43,8 @@ export default function Skills() {
                     onClick={() => setSelectedCategory(cat)}
                     className={`font-mono-tech border px-3.5 py-1.5 text-[11px] tracking-[0.14em] uppercase transition-colors ${
                       active
-                        ? 'border-[#C8B89A] bg-[#C8B89A]/15 text-[#F5F2EB]'
-                        : 'border-[#F5F2EB]/12 bg-[#101012] text-[#9A9892] hover:border-[#F5F2EB]/30 hover:text-[#F5F2EB]'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-heading)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-heading)]'
                     }`}
                   >
                     {cat}
@@ -58,12 +58,15 @@ export default function Skills() {
         <Reveal>
           <div className="space-y-10">
             {visibleGroups.map((group) => (
-              <div key={group.category} className="border border-[#F5F2EB]/12 bg-[#0D0D10] p-6 sm:p-7">
-                <div className="mb-6 flex flex-col gap-1 border-b border-[#F5F2EB]/10 pb-4 sm:flex-row sm:items-baseline sm:justify-between">
-                  <h3 className="font-display text-lg tracking-[0.14em] text-[#FFFFFF] uppercase">
+              <div
+                key={group.category}
+                className="border border-[var(--border-card)] bg-[var(--bg-surface-2)] p-6 sm:p-7"
+              >
+                <div className="mb-6 flex flex-col gap-1 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-baseline sm:justify-between">
+                  <h3 className="font-display text-lg tracking-[0.14em] text-[var(--text-heading)] uppercase">
                     {group.category}
                   </h3>
-                  <span className="font-mono-tech text-[11px] text-[#9A9892]">
+                  <span className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
                     {group.subtitle}
                   </span>
                 </div>
@@ -72,14 +75,18 @@ export default function Skills() {
                   {group.items.map((skill) => (
                     <div
                       key={skill.name}
-                      className="group flex items-start gap-4 border border-[#F5F2EB]/10 bg-[#121215] p-4 transition-colors duration-200 hover:border-[#C8B89A]/45"
+                      className="group flex items-start gap-4 border border-[var(--border-subtle)] bg-[var(--bg-surface-3)] p-4 transition-colors duration-200 hover:border-[var(--accent)]"
                     >
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#F5F2EB]/12 bg-[#080809] transition-colors group-hover:border-[#C8B89A]/50">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-inset)] transition-colors group-hover:border-[var(--accent)]">
                         <TechIcon iconKey={skill.iconKey} />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#F5F2EB]">{skill.name}</p>
-                        <p className="mt-1 text-xs leading-relaxed text-[#9A9892]">{skill.note}</p>
+                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                          {skill.name}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          {skill.note}
+                        </p>
                       </div>
                     </div>
                   ))}

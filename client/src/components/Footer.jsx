@@ -6,23 +6,23 @@ export default function Footer() {
   const { identity, contact } = portfolioConfig;
 
   return (
-    <footer className="relative z-10 border-t border-[#F5F2EB]/10 bg-[#080809] py-10">
+    <footer className="relative z-10 border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-10">
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
         <div>
-          <p className="font-display text-xs tracking-[0.2em] text-[#F5F2EB] uppercase">
+          <p className="font-display text-xs tracking-[0.2em] text-[var(--text-primary)] uppercase">
             {identity.name}
           </p>
-          <p className="mt-1 text-xs text-[#6B6964]">
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
             {identity.title} · {identity.location}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6 text-xs tracking-[0.12em] text-[#9A9892] uppercase">
+        <div className="flex flex-wrap items-center gap-6 text-xs tracking-[0.12em] text-[var(--text-secondary)] uppercase">
           <a
             href={contact.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors hover:text-[#C8B89A]"
+            className="transition-colors hover:text-[var(--accent)]"
           >
             GitHub
           </a>
@@ -30,11 +30,11 @@ export default function Footer() {
             href={contact.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors hover:text-[#C8B89A]"
+            className="transition-colors hover:text-[var(--accent)]"
           >
             LinkedIn
           </a>
-          <Link to="/resume" className="transition-colors hover:text-[#C8B89A]">
+          <Link to="/resume" className="transition-colors hover:text-[var(--accent)]">
             Resume
           </Link>
         </div>

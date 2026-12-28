@@ -11,7 +11,7 @@ import ResumePage from './pages/ResumePage';
 
 export default function App() {
   return (
-    <div className="relative min-h-screen bg-[#080809] text-[#F5F2EB]">
+    <div className="relative min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-200">
       <BlueprintBackground />
       <CustomCursor />
       <Navbar />

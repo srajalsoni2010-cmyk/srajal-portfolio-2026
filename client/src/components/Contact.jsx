@@ -83,10 +83,10 @@ export default function Contact() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal>
           <div className="mb-12">
-            <p className="font-mono-tech mb-2 text-[11px] tracking-[0.22em] text-[#C8B89A] uppercase">
+            <p className="font-mono-tech mb-2 text-[11px] tracking-[0.22em] text-[var(--accent)] uppercase">
               07 // Get in Touch
             </p>
-            <h2 className="font-display text-2xl font-medium tracking-[0.12em] text-[#FFFFFF] uppercase sm:text-3xl">
+            <h2 className="font-display text-2xl font-medium tracking-[0.12em] text-[var(--text-heading)] uppercase sm:text-3xl">
               Contact &amp; Inquiries
             </h2>
           </div>
@@ -96,30 +96,30 @@ export default function Contact() {
           {/* Direct Channels Column */}
           <div className="space-y-6 lg:col-span-5">
             <Reveal delay={60}>
-              <div className="border border-[#F5F2EB]/15 bg-[#101012] p-6 sm:p-7">
-                <p className="text-sm leading-relaxed text-[#F5F2EB]/85">
+              <div className="border border-[var(--border-card)] bg-[var(--bg-surface)] p-6 sm:p-7">
+                <p className="text-sm leading-relaxed text-[var(--text-body)]">
                   I am open to software engineering internships, full-stack web development roles,
                   and meaningful technical collaborations. Messages sent through this form are
                   validated on the server and forwarded directly to my Gmail inbox.
                 </p>
 
-                <div className="mt-7 space-y-4 border-t border-[#F5F2EB]/10 pt-6">
+                <div className="mt-7 space-y-4 border-t border-[var(--border-subtle)] pt-6">
                   {/* Direct Email */}
                   <div className="flex items-start gap-3.5">
-                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#C8B89A]" />
+                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="font-mono-tech text-[10px] tracking-[0.16em] text-[#6B6964] uppercase">
+                      <p className="font-mono-tech text-[10px] tracking-[0.16em] text-[var(--text-muted)] uppercase">
                         Direct Email
                       </p>
                       {contact.email ? (
                         <a
                           href={`mailto:${contact.email}`}
-                          className="mt-0.5 block break-all text-sm text-[#F5F2EB] transition-colors hover:text-[#C8B89A]"
+                          className="mt-0.5 block break-all text-sm text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
                         >
                           {contact.email}
                         </a>
                       ) : (
-                        <p className="font-mono-tech mt-0.5 text-xs text-[#9A9892]">
+                        <p className="font-mono-tech mt-0.5 text-xs text-[var(--text-secondary)]">
                           Available via contact form, LinkedIn, or GitHub
                         </p>
                       )}
@@ -128,16 +128,16 @@ export default function Contact() {
 
                   {/* LinkedIn */}
                   <div className="flex items-start gap-3.5">
-                    <Linkedin className="mt-0.5 h-4 w-4 shrink-0 text-[#C8B89A]" />
+                    <Linkedin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="font-mono-tech text-[10px] tracking-[0.16em] text-[#6B6964] uppercase">
+                      <p className="font-mono-tech text-[10px] tracking-[0.16em] text-[var(--text-muted)] uppercase">
                         LinkedIn
                       </p>
                       <a
                         href={contact.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-0.5 block truncate text-sm text-[#F5F2EB] transition-colors hover:text-[#C8B89A]"
+                        className="mt-0.5 block truncate text-sm text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
                       >
                         linkedin.com/in/srajal-soni-715952346
                       </a>
@@ -146,16 +146,16 @@ export default function Contact() {
 
                   {/* GitHub */}
                   <div className="flex items-start gap-3.5">
-                    <Github className="mt-0.5 h-4 w-4 shrink-0 text-[#C8B89A]" />
+                    <Github className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="font-mono-tech text-[10px] tracking-[0.16em] text-[#6B6964] uppercase">
+                      <p className="font-mono-tech text-[10px] tracking-[0.16em] text-[var(--text-muted)] uppercase">
                         GitHub
                       </p>
                       <a
                         href={contact.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-0.5 block truncate text-sm text-[#F5F2EB] transition-colors hover:text-[#C8B89A]"
+                        className="mt-0.5 block truncate text-sm text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
                       >
                         github.com/srajalsoni2010-cmyk
                       </a>
@@ -164,14 +164,14 @@ export default function Contact() {
 
                   {/* Resume Shortcut */}
                   <div className="flex items-start gap-3.5">
-                    <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#C8B89A]" />
+                    <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="font-mono-tech text-[10px] tracking-[0.16em] text-[#6B6964] uppercase">
+                      <p className="font-mono-tech text-[10px] tracking-[0.16em] text-[var(--text-muted)] uppercase">
                         Resume
                       </p>
                       <Link
                         to="/resume"
-                        className="mt-0.5 inline-block text-sm text-[#F5F2EB] transition-colors hover:text-[#C8B89A]"
+                        className="mt-0.5 inline-block text-sm text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
                       >
                         Preview &amp; Download PDF →
                       </Link>
@@ -188,7 +188,7 @@ export default function Contact() {
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="border border-[#F5F2EB]/15 bg-[#101012] p-6 sm:p-8"
+                className="border border-[var(--border-card)] bg-[var(--bg-surface)] p-6 sm:p-8"
               >
                 {/* Honeypot anti-spam field — visually & semantically hidden from real users */}
                 <div className="hidden" aria-hidden="true">
@@ -208,7 +208,7 @@ export default function Contact() {
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="font-mono-tech mb-2 block text-[11px] tracking-[0.14em] text-[#9A9892] uppercase"
+                      className="font-mono-tech mb-2 block text-[11px] tracking-[0.14em] text-[var(--text-secondary)] uppercase"
                     >
                       Name *
                     </label>
@@ -220,17 +220,17 @@ export default function Contact() {
                       value={form.name}
                       onChange={handleChange}
                       placeholder="Your full name"
-                      className="w-full border border-[#F5F2EB]/15 bg-[#080809] px-3.5 py-2.5 text-sm text-[#F5F2EB] placeholder-[#6B6964] transition-colors focus:border-[#C8B89A] focus:outline-none"
+                      className="w-full border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
                     />
                     {fieldErrors.name && (
-                      <p className="mt-1.5 text-xs text-red-400">{fieldErrors.name}</p>
+                      <p className="mt-1.5 text-xs text-red-500">{fieldErrors.name}</p>
                     )}
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="font-mono-tech mb-2 block text-[11px] tracking-[0.14em] text-[#9A9892] uppercase"
+                      className="font-mono-tech mb-2 block text-[11px] tracking-[0.14em] text-[var(--text-secondary)] uppercase"
                     >
                       Email *
                     </label>
@@ -242,10 +242,10 @@ export default function Contact() {
                       value={form.email}
                       onChange={handleChange}
                       placeholder="you@company.com"
-                      className="w-full border border-[#F5F2EB]/15 bg-[#080809] px-3.5 py-2.5 text-sm text-[#F5F2EB] placeholder-[#6B6964] transition-colors focus:border-[#C8B89A] focus:outline-none"
+                      className="w-full border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
                     />
                     {fieldErrors.email && (
-                      <p className="mt-1.5 text-xs text-red-400">{fieldErrors.email}</p>
+                      <p className="mt-1.5 text-xs text-red-500">{fieldErrors.email}</p>
                     )}
                   </div>
                 </div>
@@ -253,7 +253,7 @@ export default function Contact() {
                 <div className="mt-5">
                   <label
                     htmlFor="contact-subject"
-                    className="font-mono-tech mb-2 block text-[11px] tracking-[0.14em] text-[#9A9892] uppercase"
+                    className="font-mono-tech mb-2 block text-[11px] tracking-[0.14em] text-[var(--text-secondary)] uppercase"
                   >
                     Subject *
                   </label>
@@ -265,17 +265,17 @@ export default function Contact() {
                     value={form.subject}
                     onChange={handleChange}
                     placeholder="Internship opportunity, collaboration, or inquiry"
-                    className="w-full border border-[#F5F2EB]/15 bg-[#080809] px-3.5 py-2.5 text-sm text-[#F5F2EB] placeholder-[#6B6964] transition-colors focus:border-[#C8B89A] focus:outline-none"
+                    className="w-full border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
                   />
                   {fieldErrors.subject && (
-                    <p className="mt-1.5 text-xs text-red-400">{fieldErrors.subject}</p>
+                    <p className="mt-1.5 text-xs text-red-500">{fieldErrors.subject}</p>
                   )}
                 </div>
 
                 <div className="mt-5">
                   <label
                     htmlFor="contact-message"
-                    className="font-mono-tech mb-2 block text-[11px] tracking-[0.14em] text-[#9A9892] uppercase"
+                    className="font-mono-tech mb-2 block text-[11px] tracking-[0.14em] text-[var(--text-secondary)] uppercase"
                   >
                     Message *
                   </label>
@@ -287,10 +287,10 @@ export default function Contact() {
                     value={form.message}
                     onChange={handleChange}
                     placeholder="Write your message here..."
-                    className="w-full resize-y border border-[#F5F2EB]/15 bg-[#080809] px-3.5 py-2.5 text-sm text-[#F5F2EB] placeholder-[#6B6964] transition-colors focus:border-[#C8B89A] focus:outline-none"
+                    className="w-full resize-y border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
                   />
                   {fieldErrors.message && (
-                    <p className="mt-1.5 text-xs text-red-400">{fieldErrors.message}</p>
+                    <p className="mt-1.5 text-xs text-red-500">{fieldErrors.message}</p>
                   )}
                 </div>
 
@@ -298,11 +298,20 @@ export default function Contact() {
                 {status.type !== 'idle' && (
                   <div
                     role="status"
-                    className={`mt-5 flex items-start gap-2.5 border p-3.5 text-xs leading-relaxed ${
+                    style={
                       status.type === 'success'
-                        ? 'border-emerald-500/35 bg-emerald-950/25 text-emerald-300'
-                        : 'border-red-500/35 bg-red-950/25 text-red-300'
-                    }`}
+                        ? {
+                            backgroundColor: 'var(--status-success-bg)',
+                            borderColor: 'var(--status-success-border)',
+                            color: 'var(--status-success-text)',
+                          }
+                        : {
+                            backgroundColor: 'var(--status-error-bg)',
+                            borderColor: 'var(--status-error-border)',
+                            color: 'var(--status-error-text)',
+                          }
+                    }
+                    className="mt-5 flex items-start gap-2.5 border p-3.5 text-xs leading-relaxed"
                   >
                     {status.type === 'success' ? (
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
@@ -314,16 +323,16 @@ export default function Contact() {
                 )}
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                  <span className="font-mono-tech text-[10px] tracking-[0.12em] text-[#6B6964] uppercase">
+                  <span className="font-mono-tech text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
                     Protected by rate limiting &amp; validation
                   </span>
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 border border-[#F5F2EB] bg-[#F5F2EB] px-6 py-2.5 text-xs font-medium tracking-[0.14em] text-[#080809] uppercase transition-colors hover:border-[#C8B89A] hover:bg-[#C8B89A] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex items-center gap-2 border border-[var(--btn-primary-bg)] bg-[var(--btn-primary-bg)] px-6 py-2.5 text-xs font-medium tracking-[0.14em] text-[var(--btn-primary-text)] uppercase transition-colors hover:border-[var(--btn-primary-hover-bg)] hover:bg-[var(--btn-primary-hover-bg)] hover:text-[var(--btn-primary-hover-text)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <Send className="h-3.5 w-3.5" />
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{submitting ? 'Sending...' : 'Send Message'}</span>
                   </button>
                 </div>
