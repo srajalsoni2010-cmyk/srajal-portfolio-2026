@@ -28,5 +28,13 @@ services:
         sync: false
       - key: CONTACT_RECEIVER_EMAIL
         sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
       - key: MONGODB_URI
         sync: false

@@ -127,6 +127,7 @@ async function sendViaResend({ name, email, subject, textBody, htmlBody }) {
   const timer = setTimeout(() => controller.abort(), HTTPS_TIMEOUT_MS);
 
   try {
+    const safeName = name.replace(/["<>]/g, '').trim() || 'Portfolio Visitor';
     const fromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
     const fromAddress = process.env.RESEND_FROM_EMAIL || `${fromName} <onboarding@resend.dev>`;
 
@@ -140,7 +141,7 @@ async function sendViaResend({ name, email, subject, textBody, htmlBody }) {
       body: JSON.stringify({
         from: fromAddress,
         to: [process.env.CONTACT_RECEIVER_EMAIL],
-        reply_to: `${name} <${email}>`,
+        reply_to: `${safeName} <${email}>`,
         subject: `[Portfolio] ${subject}`,
         text: textBody,
         html: htmlBody,
@@ -175,6 +176,7 @@ async function sendViaBrevo({ name, email, subject, textBody, htmlBody }) {
   const timer = setTimeout(() => controller.abort(), HTTPS_TIMEOUT_MS);
 
   try {
+    const safeName = name.replace(/["<>]/g, '').trim() || 'Portfolio Visitor';
     const fromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
     const senderEmail =
       !isPlaceholder(process.env.BREVO_SENDER_EMAIL)
@@ -193,7 +195,7 @@ async function sendViaBrevo({ name, email, subject, textBody, htmlBody }) {
       body: JSON.stringify({
         sender: { name: fromName, email: senderEmail },
         to: [{ email: process.env.CONTACT_RECEIVER_EMAIL }],
-        replyTo: { name, email },
+        replyTo: { name: safeName, email },
         subject: `[Portfolio] ${subject}`,
         textContent: textBody,
         htmlContent: htmlBody,
