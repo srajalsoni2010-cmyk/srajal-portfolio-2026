@@ -128,38 +128,40 @@ export default function Projects() {
                   </div>
 
                   {/* Card Footer Links */}
-                  <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
-                    <Link
-                      to={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.14em] text-[var(--text-heading)] uppercase transition-colors hover:text-[var(--accent)]"
-                    >
-                      <span>Read Case Study</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent)]" />
-                    </Link>
-
-                    <div className="flex items-center gap-4">
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-heading)]"
-                        >
-                          <Github className="h-3.5 w-3.5" />
-                          <span>Source</span>
-                        </a>
-                      )}
+                  <div className="mt-7 flex flex-col gap-4 border-t border-[var(--border-subtle)] pt-5">
+                    <div className="flex flex-wrap items-center gap-3">
                       {project.liveDemoUrl && (
                         <a
                           href={project.liveDemoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+                          className="inline-flex items-center gap-2 border border-[var(--btn-primary-bg)] bg-[var(--btn-primary-bg)] px-4 py-2 text-[11px] font-medium tracking-[0.14em] text-[var(--btn-primary-text)] uppercase transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--btn-primary-hover-bg)] hover:bg-[var(--btn-primary-hover-bg)] hover:text-[var(--btn-primary-hover-text)]"
                         >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          <span>Live</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Live Demo</span>
                         </a>
                       )}
+                      {project.githubUrl && (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2 text-[11px] font-medium tracking-[0.12em] text-[var(--text-primary)] uppercase transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                        >
+                          <Github className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                          <span>GitHub Repository</span>
+                        </a>
+                      )}
+                    </div>
+
+                    <div>
+                      <Link
+                        to={`/projects/${project.slug}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.14em] text-[var(--text-heading)] uppercase transition-colors hover:text-[var(--accent)]"
+                      >
+                        <span>Read Case Study</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                      </Link>
                     </div>
                   </div>
                 </div>
