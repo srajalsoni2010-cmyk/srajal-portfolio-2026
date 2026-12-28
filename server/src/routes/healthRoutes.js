@@ -1,6 +1,7 @@
 import express from 'express';
 import { getDatabaseStatus } from '../config/db.js';
 import {
+  getActiveEmailProvider,
   isEmailConfigured,
   isHttpsEmailConfigured,
   isSmtpConfigured,
@@ -17,6 +18,7 @@ router.get('/', async (req, res) => {
     smtpConfigured: isSmtpConfigured(),
     httpsEmailConfigured: isHttpsEmailConfigured(),
     emailReady: isEmailConfigured(),
+    activeEmailProvider: getActiveEmailProvider(),
     timestamp: new Date().toISOString(),
   };
 

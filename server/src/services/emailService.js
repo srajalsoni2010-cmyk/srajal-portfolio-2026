@@ -49,6 +49,13 @@ export function isEmailConfigured() {
   return isHttpsEmailConfigured() || isSmtpConfigured();
 }
 
+export function getActiveEmailProvider() {
+  if (isResendConfigured()) return 'resend';
+  if (isBrevoConfigured()) return 'brevo';
+  if (isSmtpConfigured()) return 'smtp';
+  return 'none';
+}
+
 function buildSmtpTransport() {
   const port = Number(process.env.SMTP_PORT || 465);
   const secure =
@@ -57,7 +64,7 @@ function buildSmtpTransport() {
       : port === 465;
 
   return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
+    host: process.env.SMTP_HOST?.trim(),
     port,
     secure,
     family: 4,
@@ -65,8 +72,8 @@ function buildSmtpTransport() {
     greetingTimeout: SMTP_GREETING_TIMEOUT_MS,
     socketTimeout: SMTP_SOCKET_TIMEOUT_MS,
     auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
+      user: process.env.SMTP_USER?.trim(),
+      pass: process.env.SMTP_PASS?.trim(),
     },
   });
 }
@@ -91,11 +98,12 @@ export async function verifySmtpTransport() {
 }
 
 function buildEmailContent({ name, email, subject, message }) {
+  const cleanSubject = subject.replace(/[\r\n]/g, ' ').trim();
   const textBody = [
     `New Portfolio Contact Message`,
     `-----------------------------`,
     `From: ${name} <${email}>`,
-    `Subject: ${subject}`,
+    `Subject: ${cleanSubject}`,
     ``,
     `Message:`,
     message,
@@ -108,7 +116,7 @@ function buildEmailContent({ name, email, subject, message }) {
       <p style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:#c8b89a; margin:0 0 12px;">
         Portfolio Inquiry
       </p>
-      <h2 style="margin:0 0 16px; font-weight:500; color:#ffffff;">${escapeHtml(subject)}</h2>
+      <h2 style="margin:0 0 16px; font-weight:500; color:#ffffff;">${escapeHtml(cleanSubject)}</h2>
       <p style="margin:0 0 6px; color:#b3b3b8; font-size:14px;">
         <strong style="color:#f5f2eb;">Name:</strong> ${escapeHtml(name)}
       </p>
@@ -119,30 +127,33 @@ function buildEmailContent({ name, email, subject, message }) {
     </div>
   `;
 
-  return { textBody, htmlBody };
+  return { cleanSubject, textBody, htmlBody };
 }
 
-async function sendViaResend({ name, email, subject, textBody, htmlBody }) {
+async function sendViaResend({ name, email, cleanSubject, textBody, htmlBody }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), HTTPS_TIMEOUT_MS);
 
   try {
     const safeName = name.replace(/["<>]/g, '').trim() || 'Portfolio Visitor';
-    const fromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
-    const fromAddress = process.env.RESEND_FROM_EMAIL || `${fromName} <onboarding@resend.dev>`;
+    const rawFromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
+    const fromName = rawFromName.replace(/["<>]/g, '').trim() || 'Srajal Soni Portfolio';
+    const fromAddress = !isPlaceholder(process.env.RESEND_FROM_EMAIL)
+      ? process.env.RESEND_FROM_EMAIL.trim()
+      : `${fromName} <onboarding@resend.dev>`;
 
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       signal: controller.signal,
       headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         from: fromAddress,
-        to: [process.env.CONTACT_RECEIVER_EMAIL],
+        to: [process.env.CONTACT_RECEIVER_EMAIL.trim()],
         reply_to: `${safeName} <${email}>`,
-        subject: `[Portfolio] ${subject}`,
+        subject: `[Portfolio] ${cleanSubject}`,
         text: textBody,
         html: htmlBody,
       }),
@@ -151,52 +162,58 @@ async function sendViaResend({ name, email, subject, textBody, htmlBody }) {
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
       console.error('[Email] Resend HTTP error:', res.status, errText.slice(0, 180));
+      const isAuthError = res.status === 401 || res.status === 403;
       return {
         sent: false,
         status: 'failed',
-        error: 'Email delivery via HTTPS email service failed. Please try again later.',
+        error: isAuthError
+          ? 'Email provider authentication failed. Please check RESEND_API_KEY configuration.'
+          : 'Email delivery via HTTPS email service failed. Please try again later.',
       };
     }
 
     return { sent: true, status: 'sent', error: '' };
   } catch (error) {
+    const isAbort = error?.name === 'AbortError';
     console.error('[Email] Resend request error:', error.message);
     return {
       sent: false,
       status: 'failed',
-      error: 'Email service request timed out. Please try again shortly.',
+      error: isAbort
+        ? 'Email service request timed out. Please try again shortly.'
+        : 'Unable to reach HTTPS email service right now. Please try again shortly.',
     };
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function sendViaBrevo({ name, email, subject, textBody, htmlBody }) {
+async function sendViaBrevo({ name, email, cleanSubject, textBody, htmlBody }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), HTTPS_TIMEOUT_MS);
 
   try {
     const safeName = name.replace(/["<>]/g, '').trim() || 'Portfolio Visitor';
-    const fromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
-    const senderEmail =
-      !isPlaceholder(process.env.BREVO_SENDER_EMAIL)
-        ? process.env.BREVO_SENDER_EMAIL
-        : !isPlaceholder(process.env.SMTP_USER)
-          ? process.env.SMTP_USER
-          : process.env.CONTACT_RECEIVER_EMAIL;
+    const rawFromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
+    const fromName = rawFromName.replace(/["<>]/g, '').trim() || 'Srajal Soni Portfolio';
+    const senderEmail = !isPlaceholder(process.env.BREVO_SENDER_EMAIL)
+      ? process.env.BREVO_SENDER_EMAIL.trim()
+      : !isPlaceholder(process.env.SMTP_USER)
+        ? process.env.SMTP_USER.trim()
+        : process.env.CONTACT_RECEIVER_EMAIL.trim();
 
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       signal: controller.signal,
       headers: {
-        'api-key': process.env.BREVO_API_KEY,
+        'api-key': process.env.BREVO_API_KEY.trim(),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         sender: { name: fromName, email: senderEmail },
-        to: [{ email: process.env.CONTACT_RECEIVER_EMAIL }],
+        to: [{ email: process.env.CONTACT_RECEIVER_EMAIL.trim() }],
         replyTo: { name: safeName, email },
-        subject: `[Portfolio] ${subject}`,
+        subject: `[Portfolio] ${cleanSubject}`,
         textContent: textBody,
         htmlContent: htmlBody,
       }),
@@ -205,20 +222,26 @@ async function sendViaBrevo({ name, email, subject, textBody, htmlBody }) {
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
       console.error('[Email] Brevo HTTP error:', res.status, errText.slice(0, 180));
+      const isAuthError = res.status === 401 || res.status === 403;
       return {
         sent: false,
         status: 'failed',
-        error: 'Email delivery via HTTPS email service failed. Please try again later.',
+        error: isAuthError
+          ? 'Email provider authentication failed. Please check BREVO_API_KEY configuration.'
+          : 'Email delivery via HTTPS email service failed. Please try again later.',
       };
     }
 
     return { sent: true, status: 'sent', error: '' };
   } catch (error) {
+    const isAbort = error?.name === 'AbortError';
     console.error('[Email] Brevo request error:', error.message);
     return {
       sent: false,
       status: 'failed',
-      error: 'Email service request timed out. Please try again shortly.',
+      error: isAbort
+        ? 'Email service request timed out. Please try again shortly.'
+        : 'Unable to reach HTTPS email service right now. Please try again shortly.',
     };
   } finally {
     clearTimeout(timer);
@@ -235,27 +258,33 @@ export async function sendContactEmail({ name, email, subject, message }) {
     };
   }
 
-  const { textBody, htmlBody } = buildEmailContent({ name, email, subject, message });
+  const { cleanSubject, textBody, htmlBody } = buildEmailContent({
+    name,
+    email,
+    subject,
+    message,
+  });
 
   // Prefer HTTPS email APIs on port 443 when configured (never blocked on cloud free tiers)
   if (isResendConfigured()) {
-    return sendViaResend({ name, email, subject, textBody, htmlBody });
+    return sendViaResend({ name, email, cleanSubject, textBody, htmlBody });
   }
 
   if (isBrevoConfigured()) {
-    return sendViaBrevo({ name, email, subject, textBody, htmlBody });
+    return sendViaBrevo({ name, email, cleanSubject, textBody, htmlBody });
   }
 
   const transporter = buildSmtpTransport();
-  const fromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
-  const receiver = process.env.CONTACT_RECEIVER_EMAIL;
+  const rawFromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
+  const fromName = rawFromName.replace(/["<>]/g, '').trim() || 'Srajal Soni Portfolio';
+  const receiver = process.env.CONTACT_RECEIVER_EMAIL.trim();
 
   try {
     await transporter.sendMail({
-      from: `"${fromName}" <${process.env.SMTP_USER}>`,
+      from: `"${fromName}" <${process.env.SMTP_USER.trim()}>`,
       to: receiver,
-      replyTo: `"${name}" <${email}>`,
-      subject: `[Portfolio] ${subject}`,
+      replyTo: `"${name.replace(/["<>]/g, '').trim()}" <${email}>`,
+      subject: `[Portfolio] ${cleanSubject}`,
       text: textBody,
       html: htmlBody,
     });
