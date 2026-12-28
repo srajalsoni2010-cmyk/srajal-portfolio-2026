@@ -1,13 +1,20 @@
 import nodemailer from 'nodemailer';
 import { escapeHtml } from '../utils/validation.js';
 
+const SMTP_CONNECTION_TIMEOUT_MS = 8000;
+const SMTP_GREETING_TIMEOUT_MS = 8000;
+const SMTP_SOCKET_TIMEOUT_MS = 10000;
+const HTTPS_TIMEOUT_MS = 10000;
+
 function isPlaceholder(val) {
   if (!val) return true;
   const trimmed = val.trim().toLowerCase();
   return (
     trimmed === '' ||
     trimmed.includes('your.email@gmail.com') ||
-    trimmed.includes('your-16-char-app-password')
+    trimmed.includes('your-16-char-app-password') ||
+    trimmed.includes('your-resend-api-key') ||
+    trimmed.includes('your-brevo-api-key')
   );
 }
 
@@ -20,35 +27,70 @@ export function isSmtpConfigured() {
   );
 }
 
-export async function sendContactEmail({ name, email, subject, message }) {
-  if (!isSmtpConfigured()) {
-    return {
-      sent: false,
-      status: 'not_configured',
-      error:
-        'SMTP email credentials are not configured in server/.env. See README.md for Gmail App Password setup.',
-    };
-  }
+export function isResendConfigured() {
+  return (
+    !isPlaceholder(process.env.RESEND_API_KEY) &&
+    !isPlaceholder(process.env.CONTACT_RECEIVER_EMAIL)
+  );
+}
 
+export function isBrevoConfigured() {
+  return (
+    !isPlaceholder(process.env.BREVO_API_KEY) &&
+    !isPlaceholder(process.env.CONTACT_RECEIVER_EMAIL)
+  );
+}
+
+export function isHttpsEmailConfigured() {
+  return isResendConfigured() || isBrevoConfigured();
+}
+
+export function isEmailConfigured() {
+  return isHttpsEmailConfigured() || isSmtpConfigured();
+}
+
+function buildSmtpTransport() {
   const port = Number(process.env.SMTP_PORT || 465);
   const secure =
     process.env.SMTP_SECURE !== undefined
       ? process.env.SMTP_SECURE === 'true'
       : port === 465;
 
-  const transporter = nodemailer.createTransport({
+  return nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port,
     secure,
+    family: 4,
+    connectionTimeout: SMTP_CONNECTION_TIMEOUT_MS,
+    greetingTimeout: SMTP_GREETING_TIMEOUT_MS,
+    socketTimeout: SMTP_SOCKET_TIMEOUT_MS,
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
     },
   });
+}
 
-  const fromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
-  const receiver = process.env.CONTACT_RECEIVER_EMAIL;
+export async function verifySmtpTransport() {
+  if (!isSmtpConfigured()) {
+    return { reachable: false, code: 'NOT_CONFIGURED' };
+  }
 
+  const transporter = buildSmtpTransport();
+  try {
+    await transporter.verify();
+    return { reachable: true, code: 'OK' };
+  } catch (error) {
+    return {
+      reachable: false,
+      code: error?.code || 'SMTP_ERROR',
+    };
+  } finally {
+    transporter.close();
+  }
+}
+
+function buildEmailContent({ name, email, subject, message }) {
   const textBody = [
     `New Portfolio Contact Message`,
     `-----------------------------`,
@@ -77,6 +119,135 @@ export async function sendContactEmail({ name, email, subject, message }) {
     </div>
   `;
 
+  return { textBody, htmlBody };
+}
+
+async function sendViaResend({ name, email, subject, textBody, htmlBody }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), HTTPS_TIMEOUT_MS);
+
+  try {
+    const fromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
+    const fromAddress = process.env.RESEND_FROM_EMAIL || `${fromName} <onboarding@resend.dev>`;
+
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromAddress,
+        to: [process.env.CONTACT_RECEIVER_EMAIL],
+        reply_to: `${name} <${email}>`,
+        subject: `[Portfolio] ${subject}`,
+        text: textBody,
+        html: htmlBody,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      console.error('[Email] Resend HTTP error:', res.status, errText.slice(0, 180));
+      return {
+        sent: false,
+        status: 'failed',
+        error: 'Email delivery via HTTPS email service failed. Please try again later.',
+      };
+    }
+
+    return { sent: true, status: 'sent', error: '' };
+  } catch (error) {
+    console.error('[Email] Resend request error:', error.message);
+    return {
+      sent: false,
+      status: 'failed',
+      error: 'Email service request timed out. Please try again shortly.',
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function sendViaBrevo({ name, email, subject, textBody, htmlBody }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), HTTPS_TIMEOUT_MS);
+
+  try {
+    const fromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
+    const senderEmail =
+      !isPlaceholder(process.env.BREVO_SENDER_EMAIL)
+        ? process.env.BREVO_SENDER_EMAIL
+        : !isPlaceholder(process.env.SMTP_USER)
+          ? process.env.SMTP_USER
+          : process.env.CONTACT_RECEIVER_EMAIL;
+
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'api-key': process.env.BREVO_API_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: fromName, email: senderEmail },
+        to: [{ email: process.env.CONTACT_RECEIVER_EMAIL }],
+        replyTo: { name, email },
+        subject: `[Portfolio] ${subject}`,
+        textContent: textBody,
+        htmlContent: htmlBody,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      console.error('[Email] Brevo HTTP error:', res.status, errText.slice(0, 180));
+      return {
+        sent: false,
+        status: 'failed',
+        error: 'Email delivery via HTTPS email service failed. Please try again later.',
+      };
+    }
+
+    return { sent: true, status: 'sent', error: '' };
+  } catch (error) {
+    console.error('[Email] Brevo request error:', error.message);
+    return {
+      sent: false,
+      status: 'failed',
+      error: 'Email service request timed out. Please try again shortly.',
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function sendContactEmail({ name, email, subject, message }) {
+  if (!isEmailConfigured()) {
+    return {
+      sent: false,
+      status: 'not_configured',
+      error:
+        'Email delivery credentials are not configured on the server. See README.md for setup.',
+    };
+  }
+
+  const { textBody, htmlBody } = buildEmailContent({ name, email, subject, message });
+
+  // Prefer HTTPS email APIs on port 443 when configured (never blocked on cloud free tiers)
+  if (isResendConfigured()) {
+    return sendViaResend({ name, email, subject, textBody, htmlBody });
+  }
+
+  if (isBrevoConfigured()) {
+    return sendViaBrevo({ name, email, subject, textBody, htmlBody });
+  }
+
+  const transporter = buildSmtpTransport();
+  const fromName = process.env.SMTP_FROM_NAME || 'Srajal Soni Portfolio';
+  const receiver = process.env.CONTACT_RECEIVER_EMAIL;
+
   try {
     await transporter.sendMail({
       from: `"${fromName}" <${process.env.SMTP_USER}>`,
@@ -89,11 +260,20 @@ export async function sendContactEmail({ name, email, subject, message }) {
 
     return { sent: true, status: 'sent', error: '' };
   } catch (error) {
-    console.error('[Email] SMTP send failed:', error.message);
+    console.error('[Email] SMTP send failed:', error.code || error.message);
+    const isTimeoutOrBlocked =
+      error?.code === 'ETIMEDOUT' ||
+      error?.code === 'ESOCKET' ||
+      error?.code === 'ECONNREFUSED';
+
     return {
       sent: false,
       status: 'failed',
-      error: 'Failed to deliver email through SMTP server.',
+      error: isTimeoutOrBlocked
+        ? 'SMTP connection timed out. Outbound SMTP ports (465/587) may be restricted on this host — configure an HTTPS email API key or connect via LinkedIn.'
+        : 'Failed to deliver email through SMTP server. Please try again later or connect via LinkedIn.',
     };
+  } finally {
+    transporter.close();
   }
 }

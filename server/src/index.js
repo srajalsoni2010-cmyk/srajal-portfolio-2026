@@ -30,13 +30,14 @@ app.use(
 
 const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(
   '/api',
   cors((req, callback) => {
-    const origin = req.header('Origin');
+    const rawOrigin = req.header('Origin');
+    const origin = rawOrigin ? rawOrigin.replace(/\/+$/, '') : '';
     const host = req.get('host');
     const sameOrigin = host ? `${req.protocol}://${host}` : '';
 

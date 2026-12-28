@@ -64,8 +64,9 @@ router.post('/', contactRateLimiter, async (req, res) => {
       emailStatus: emailResult.status,
       error:
         emailResult.status === 'not_configured'
-          ? 'Contact email delivery is not configured yet on the server. Please reach out via LinkedIn or GitHub while SMTP credentials are being added.'
-          : 'Message could not be delivered via email right now. Please try again later or connect via LinkedIn.',
+          ? 'Contact email delivery is not configured yet on the server. Please reach out via LinkedIn or GitHub while credentials are being added.'
+          : emailResult.error ||
+            'Message could not be delivered via email right now. Please try again later or connect via LinkedIn.',
     });
   }
 

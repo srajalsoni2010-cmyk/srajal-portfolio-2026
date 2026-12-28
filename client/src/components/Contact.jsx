@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -20,12 +20,23 @@ const INITIAL_FORM = {
   website: '', // Honeypot field (must remain empty for humans)
 };
 
+const REQUEST_TIMEOUT_MS = 25000;
+
 export default function Contact() {
   const { contact } = portfolioConfig;
   const [form, setForm] = useState(INITIAL_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
   const [status, setStatus] = useState({ type: 'idle', message: '' });
   const [submitting, setSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
+  const warmedRef = useRef(false);
+
+  // Silently wake up the backend instance when the user opens the portfolio
+  useEffect(() => {
+    if (warmedRef.current) return;
+    warmedRef.current = true;
+    fetch('/api/health', { method: 'GET' }).catch(() => {});
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -37,27 +48,46 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
+
+    isSubmittingRef.current = true;
     setSubmitting(true);
     setStatus({ type: 'idle', message: '' });
     setFieldErrors({});
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
+        signal: controller.signal,
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const isJson = contentType.includes('application/json');
+      const data = isJson ? await response.json() : null;
 
-      if (!response.ok || !data.success) {
-        if (data.fieldErrors) {
+      if (!response.ok || !data?.success) {
+        if (data?.fieldErrors) {
           setFieldErrors(data.fieldErrors);
         }
+
+        let errorMessage =
+          data?.error || 'Unable to send your message right now. Please try again shortly.';
+
+        if (!isJson && (response.status === 502 || response.status === 504)) {
+          errorMessage =
+            'The backend server took too long to respond or is waking up. Please try again in a few seconds.';
+        } else if (response.status === 429 && !data?.error) {
+          errorMessage = 'Too many contact requests. Please wait a few minutes before retrying.';
+        }
+
         setStatus({
           type: 'error',
-          message:
-            data.error || 'Unable to send your message right now. Please try again shortly.',
+          message: errorMessage,
         });
         return;
       }
@@ -67,13 +97,17 @@ export default function Contact() {
         type: 'success',
         message: data.message || 'Your message has been delivered to my inbox.',
       });
-    } catch {
+    } catch (err) {
+      const isAbort = err?.name === 'AbortError';
       setStatus({
         type: 'error',
-        message:
-          'Could not reach the backend server. Make sure the Express API server is running.',
+        message: isAbort
+          ? 'The request timed out while waiting for the backend server. Please try again in a few seconds.'
+          : 'Could not reach the backend server. Please check your internet connection or reach out via LinkedIn.',
       });
     } finally {
+      clearTimeout(timeoutId);
+      isSubmittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -188,6 +222,7 @@ export default function Contact() {
               <form
                 onSubmit={handleSubmit}
                 noValidate
+                aria-busy={submitting}
                 className="border border-[var(--border-card)] bg-[var(--bg-surface)] p-6 sm:p-8"
               >
                 {/* Honeypot anti-spam field — visually & semantically hidden from real users */}
@@ -217,10 +252,11 @@ export default function Contact() {
                       name="name"
                       type="text"
                       required
+                      disabled={submitting}
                       value={form.name}
                       onChange={handleChange}
                       placeholder="Your full name"
-                      className="w-full border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
+                      className="w-full border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none disabled:opacity-60"
                     />
                     {fieldErrors.name && (
                       <p className="mt-1.5 text-xs text-red-500">{fieldErrors.name}</p>
@@ -239,10 +275,11 @@ export default function Contact() {
                       name="email"
                       type="email"
                       required
+                      disabled={submitting}
                       value={form.email}
                       onChange={handleChange}
                       placeholder="you@company.com"
-                      className="w-full border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
+                      className="w-full border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none disabled:opacity-60"
                     />
                     {fieldErrors.email && (
                       <p className="mt-1.5 text-xs text-red-500">{fieldErrors.email}</p>
@@ -262,10 +299,11 @@ export default function Contact() {
                     name="subject"
                     type="text"
                     required
+                    disabled={submitting}
                     value={form.subject}
                     onChange={handleChange}
                     placeholder="Internship opportunity, collaboration, or inquiry"
-                    className="w-full border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none disabled:opacity-60"
                   />
                   {fieldErrors.subject && (
                     <p className="mt-1.5 text-xs text-red-500">{fieldErrors.subject}</p>
@@ -284,10 +322,11 @@ export default function Contact() {
                     name="message"
                     rows={5}
                     required
+                    disabled={submitting}
                     value={form.message}
                     onChange={handleChange}
                     placeholder="Write your message here..."
-                    className="w-full resize-y border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full resize-y border border-[var(--border-card)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none disabled:opacity-60"
                   />
                   {fieldErrors.message && (
                     <p className="mt-1.5 text-xs text-red-500">{fieldErrors.message}</p>
@@ -324,7 +363,9 @@ export default function Contact() {
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                   <span className="font-mono-tech text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
-                    Protected by rate limiting &amp; validation
+                    {submitting
+                      ? 'Delivering message to backend...'
+                      : 'Protected by rate limiting & validation'}
                   </span>
 
                   <button
